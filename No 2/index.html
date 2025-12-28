@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Şeirlərim</title>
+
+<style>
+:root {
+    --neon: #22d3ee;
+    --bg: #020617;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background: radial-gradient(circle at top, #020617, #000);
+    color: #e5e7eb;
+}
+
+/* 🔐 LOCK SCREEN */
+#lock {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, #020617, #000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+}
+
+.lock-box {
+    background: #020617;
+    border: 2px solid var(--neon);
+    box-shadow: 0 0 20px var(--neon), inset 0 0 20px rgba(34,211,238,.3);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    animation: glow 2s infinite alternate;
+}
+
+.lock-box h2 {
+    color: var(--neon);
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px var(--neon);
+}
+
+.lock-box input {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--neon);
+    color: white;
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.lock-box button {
+    background: transparent;
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    padding: 12px 30px;
+    border-radius: 30px;
+    cursor: pointer;
+    text-shadow: 0 0 8px var(--neon);
+    transition: .3s;
+}
+
+.lock-box button:hover {
+    background: var(--neon);
+    color: black;
+}
+
+/* ✨ MAIN SITE */
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 40px 20px;
+    display: none;
+}
+
+h1 {
+    text-align: center;
+    color: var(--neon);
+    text-shadow: 0 0 15px var(--neon);
+}
+
+.editor {
+    border: 1px solid var(--neon);
+    box-shadow: 0 0 15px rgba(34,211,238,.4);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+}
+
+input, textarea {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #334155;
+    color: white;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+button {
+    background: transparent;
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    padding: 10px 25px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: .3s;
+    text-shadow: 0 0 8px var(--neon);
+}
+
+button:hover {
+    background: var(--neon);
+    color: black;
+}
+
+.poem {
+    border: 1px solid rgba(34,211,238,.4);
+    box-shadow: 0 0 20px rgba(34,211,238,.25);
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    animation: floatIn .7s ease;
+}
+
+.poem h2 {
+    color: var(--neon);
+    text-shadow: 0 0 8px var(--neon);
+}
+
+.poem p {
+    white-space: pre-line;
+    line-height: 1.8;
+}
+
+.actions button {
+    margin-right: 10px;
+}
+
+.actions .delete {
+    border-color: #ef4444;
+    color: #ef4444;
+    text-shadow: 0 0 8px #ef4444;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 10px var(--neon); }
+    to { box-shadow: 0 0 30px var(--neon); }
+}
+
+@keyframes floatIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 LOCK -->
+<div id="lock">
+    <div class="lock-box">
+        <h2>🔐 Giriş Kodu</h2>
+        <input type="password" id="pass" placeholder="Kodu yaz">
+        <button onclick="unlock()">Daxil ol</button>
+    </div>
+</div>
+
+<!-- ✨ MAIN -->
+<div class="container" id="site">
+    <h1>📜 Şeirlərim</h1>
+
+    <div class="editor">
+        <input id="title" placeholder="Şeirin başlığı">
+        <textarea id="content" rows="6" placeholder="Şeiri yaz..."></textarea>
+        <button onclick="savePoem()">Yadda saxla</button>
+    </div>
+
+    <div id="poems"></div>
+</div>
+
+<script>
+const PASSWORD = "melek2007";
+let poems = JSON.parse(localStorage.getItem("poems")) || [];
+let editIndex = null;
+
+function unlock() {
+    if (document.getElementById("pass").value === PASSWORD) {
+        document.getElementById("lock").style.display = "none";
+        document.getElementById("site").style.display = "block";
+        renderPoems();
+    } else {
+        alert("Yanlış kod!");
+    }
+}
+
+function savePoem() {
+    const title = titleInput().value.trim();
+    const content = contentInput().value.trim();
+    if (!title || !content) return alert("Boş buraxma!");
+
+    if (editIndex === null) poems.unshift({ title, content });
+    else { poems[editIndex] = { title, content }; editIndex = null; }
+
+    localStorage.setItem("poems", JSON.stringify(poems));
+    titleInput().value = "";
+    contentInput().value = "";
+    renderPoems();
+}
+
+function renderPoems() {
+    const box = document.getElementById("poems");
+    box.innerHTML = "";
+    poems.forEach((p, i) => {
+        const d = document.createElement("div");
+        d.className = "poem";
+        d.innerHTML = `
+            <h2>${p.title}</h2>
+            <p>${p.content}</p>
+            <div class="actions">
+                <button>Dəyiş</button>
+                <button class="delete">Sil</button>
+            </div>`;
+        d.querySelector("button").onclick = () => editPoem(i);
+        d.querySelector(".delete").onclick = () => deletePoem(i);
+        box.appendChild(d);
+    });
+}
+
+function editPoem(i) {
+    titleInput().value = poems[i].title;
+    contentInput().value = poems[i].content;
+    editIndex = i;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deletePoem(i) {
+    if (confirm("Silinsin?")) {
+        poems.splice(i,1);
+        localStorage.setItem("poems", JSON.stringify(poems));
+        renderPoems();
+    }
+}
+
+const titleInput = () => document.getElementById("title");
+const contentInput = () => document.getElementById("content");
+</script>
+
+</body>
+</html>
